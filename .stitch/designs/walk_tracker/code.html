@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary-fixed": "#23005c",
+                    "tertiary-fixed": "#ffdcbb",
+                    "on-error": "#690005",
+                    "secondary-fixed": "#d8e2ff",
+                    "surface-container-high": "#2c2832",
+                    "primary-fixed-dim": "#d0bcff",
+                    "on-secondary": "#002e6a",
+                    "secondary-container": "#0566d9",
+                    "outline": "#958ea0",
+                    "inverse-surface": "#e7e0ed",
+                    "tertiary-fixed-dim": "#ffb869",
+                    "on-primary-container": "#340080",
+                    "surface-variant": "#37333d",
+                    "secondary": "#adc6ff",
+                    "primary-fixed": "#e9ddff",
+                    "error-container": "#93000a",
+                    "tertiary-container": "#ca801e",
+                    "tertiary": "#ffb869",
+                    "on-primary": "#3c0091",
+                    "on-secondary-container": "#e6ecff",
+                    "primary-container": "#a078ff",
+                    "on-secondary-fixed-variant": "#004395",
+                    "on-secondary-fixed": "#001a42",
+                    "surface-dim": "#15121b",
+                    "on-error-container": "#ffdad6",
+                    "inverse-on-surface": "#322f39",
+                    "surface": "#15121b",
+                    "on-surface-variant": "#cbc3d7",
+                    "secondary-fixed-dim": "#adc6ff",
+                    "surface-container-lowest": "#0f0d15",
+                    "on-surface": "#e7e0ed",
+                    "error": "#ffb4ab",
+                    "inverse-primary": "#6d3bd7",
+                    "primary": "#d0bcff",
+                    "surface-bright": "#3b3742",
+                    "surface-container-highest": "#37333d",
+                    "surface-container": "#211e27",
+                    "on-tertiary-fixed-variant": "#673d00",
+                    "outline-variant": "#494454",
+                    "on-tertiary": "#482900",
+                    "on-primary-fixed-variant": "#5516be",
+                    "on-tertiary-fixed": "#2c1700",
+                    "on-tertiary-container": "#3f2300",
+                    "surface-container-low": "#1d1a23",
+                    "on-background": "#e7e0ed",
+                    "background": "#15121b",
+                    "surface-tint": "#d0bcff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "xs": "4px",
+                    "md": "16px",
+                    "lg": "24px",
+                    "unit": "4px",
+                    "xl": "40px",
+                    "xxl": "80px",
+                    "container-max": "1440px",
+                    "sm": "8px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Geist"],
+                    "caption": ["Geist"],
+                    "label-sm": ["JetBrains Mono"],
+                    "headline-md": ["Geist"],
+                    "display": ["Geist"],
+                    "body-lg": ["Geist"],
+                    "headline-lg-mobile": ["Geist"],
+                    "body-md": ["Geist"]
+            },
+            "fontSize": {
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "caption": ["14px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                    "display": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .glass {
+            background: rgba(29, 26, 35, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(149, 142, 160, 0.1);
+        }
+        .glass-edge {
+            border-top: 1px solid rgba(208, 188, 255, 0.2);
+            border-left: 1px solid rgba(208, 188, 255, 0.2);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .shimmer-border {
+            position: relative;
+            overflow: hidden;
+        }
+        .shimmer-border::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, var(--tw-primary), transparent 30%);
+            animation: rotate 4s linear infinite;
+            z-index: -1;
+        }
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+        body {
+            background-color: #0f0d15;
+            color: #e7e0ed;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-body-md overflow-hidden">
+<header class="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-xl border-b border-outline-variant/10 shadow-lg shadow-on-secondary/5 h-16">
+<div class="flex justify-between items-center px-lg py-md w-full max-w-container-max mx-auto h-full">
+<div class="flex items-center gap-md">
+<span class="font-display text-headline-md font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">PetMetric</span>
+</div>
+<div class="flex items-center gap-lg">
+<div class="hidden md:flex gap-lg">
+<button class="text-primary font-bold transition-opacity hover:opacity-80 active:scale-95">Intelligence</button>
+<button class="text-on-surface-variant transition-opacity hover:opacity-80 active:scale-95">Walk Track</button>
+<button class="text-on-surface-variant transition-opacity hover:opacity-80 active:scale-95">Mood Scan</button>
+</div>
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary" data-icon="settings_sparkle">settings</span>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary/30">
+<img alt="User profile photo" data-alt="A professional headshot of a middle-aged pet owner in a tech-focused environment. The lighting is moody and cinematic with soft blue rim lighting against a dark, blurred architectural background. The overall aesthetic is clean, high-status, and sophisticated, matching a premium silicon valley noir design system." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdpegD3hC4UZsSydcH5IMUXbcu5zavyi9ahzv-a0upe24bkVrI-5my4rvG4TRiPfmWlb9tZ78edsAv0QVKhFKxAo7svIKu4K_qAneRrD4i5wm9TCg3fuXZbrUZLujcU7Li7z_t_fj_Nf1LklPg1ydXHJfa27Vup14Q8hMhHjXTMJOa1YCuTNMq-8Ru9-_Z7I_DNosa6ju7LglsfK6MxJbDVz5RUfKhNVeCSaWYMkX-z5Hy8lqKYvpMH791TKroqdJFr3FreAPDzqI"/>
+</div>
+</div>
+</div>
+</div>
+</header>
+<div class="flex h-screen pt-16">
+<aside class="hidden lg:flex flex-col h-full w-72 p-md bg-surface-container-low/90 backdrop-blur-2xl border-r border-outline-variant/20 shadow-2xl shadow-surface-container-lowest/50">
+<div class="flex flex-col gap-sm">
+<div class="p-md bg-secondary-container text-on-secondary-container font-bold rounded-lg flex items-center gap-md transition-transform active:translate-x-1 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="distance">distance</span>
+<span class="font-body-md">Walk Track</span>
+</div>
+<div class="p-md text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/30 rounded-lg flex items-center gap-md transition-all active:translate-x-1 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+<span class="font-body-md">Intelligence</span>
+</div>
+<div class="p-md text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/30 rounded-lg flex items-center gap-md transition-all active:translate-x-1 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+<span class="font-body-md">Mood Scan</span>
+</div>
+<div class="p-md text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/30 rounded-lg flex items-center gap-md transition-all active:translate-x-1 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="favorite">favorite</span>
+<span class="font-body-md">Health Hub</span>
+</div>
+<div class="p-md text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/30 rounded-lg flex items-center gap-md transition-all active:translate-x-1 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="description">description</span>
+<span class="font-body-md">Records</span>
+</div>
+</div>
+<div class="mt-auto pt-lg border-t border-outline-variant/10">
+<div class="flex items-center gap-md px-sm">
+<div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
+<span class="material-symbols-outlined text-primary" data-icon="pets" style="font-variation-settings: 'FILL' 1;">pets</span>
+</div>
+<div>
+<p class="font-bold text-on-surface">Luna</p>
+<p class="text-xs text-on-surface-variant">Golden Retriever • 2y</p>
+</div>
+</div>
+</div>
+</aside>
+<main class="flex-1 relative overflow-hidden bg-background">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-60 grayscale brightness-50" data-alt="A high-fidelity dark mode digital map interface showing a modern urban grid layout. The map is stylized with deep blacks and cool grays, featuring glowing neon blue lines for the active pet walk route. Semi-transparent circles indicate safe zones in soft teal. The lighting is futuristic with a slight ambient glow emanating from the navigation paths." data-location="San Francisco" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjH_5r9H5BXFlJ8mt10ZsFx0uD90vTrw_nVpAyR0_tG1LGpX6iB0FU-MzACxYdYmz-cz5wwcElNZqZzKzNwfJR3WaMaQ4kos_i_m6ayHJEKR8L3OBKcUD5FAo4V7iO-X1Dvkrdc77ZHXul4KkJc40Kzw_PrixlAlfPRcJ4IoSsghy11OXiGBmZXtOKOkwGYaij8Jwv2IGOFVagmdNMM-6xFgqtV_ocvaxGs5oPbggzKs7TcZj8okdA3rdYkyLA8lgIoBn6p_deSE8"/>
+<div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 50% 50%, transparent 0%, #15121b 80%);"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<div class="w-12 h-12 rounded-full border-4 border-primary bg-background shadow-[0_0_20px_rgba(208,188,255,0.5)] flex items-center justify-center">
+<span class="material-symbols-outlined text-primary scale-110" data-icon="pets" style="font-variation-settings: 'FILL' 1;">pets</span>
+</div>
+<div class="mt-2 px-3 py-1 bg-primary text-on-primary-container rounded-full text-xs font-bold shadow-xl">Luna is here</div>
+</div>
+<svg class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+<path d="M 400 300 Q 500 450 650 400 T 800 550" fill="none" stroke="url(#routeGradient)" stroke-dasharray="1 12" stroke-linecap="round" stroke-width="6"></path>
+<defs>
+<lineargradient id="routeGradient" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="#d0bcff"></stop>
+<stop offset="100%" stop-color="#adc6ff"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+<div class="absolute top-lg right-lg flex flex-col gap-md z-10">
+<div class="glass glass-edge p-lg rounded-xl shadow-2xl w-64">
+<div class="flex items-center justify-between mb-md">
+<span class="text-on-surface-variant font-label-sm">LIVE STATUS</span>
+<div class="flex items-center gap-xs">
+<div class="w-2 h-2 rounded-full bg-secondary animate-pulse"></div>
+<span class="text-secondary text-[10px] font-bold">TRACKING</span>
+</div>
+</div>
+<div class="grid grid-cols-1 gap-md">
+<div>
+<p class="text-on-surface-variant text-xs">Distance</p>
+<p class="text-headline-md font-display font-bold text-on-surface">3.42 <span class="text-sm font-normal text-on-surface-variant">km</span></p>
+</div>
+<div class="grid grid-cols-2 gap-sm">
+<div>
+<p class="text-on-surface-variant text-xs">Calories</p>
+<p class="text-body-lg font-bold text-on-surface">142 <span class="text-xs font-normal text-on-surface-variant">kcal</span></p>
+</div>
+<div>
+<p class="text-on-surface-variant text-xs">Pace</p>
+<p class="text-body-lg font-bold text-on-surface">9:12 <span class="text-xs font-normal text-on-surface-variant">/km</span></p>
+</div>
+</div>
+</div>
+</div>
+<div class="glass glass-edge p-md rounded-xl shadow-2xl flex flex-col gap-md">
+<div class="flex items-center justify-between gap-xl">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-error" data-icon="warning">warning</span>
+<span class="font-bold text-on-surface text-sm">Lost Pet Mode</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-error"></div>
+</label>
+</div>
+</div>
+</div>
+<div class="absolute bottom-xxl left-lg right-lg md:left-xxl md:right-auto z-10">
+<div class="glass glass-edge p-lg rounded-xl shadow-2xl max-w-md w-full">
+<div class="flex items-center justify-between mb-lg">
+<h3 class="font-headline-md text-on-surface">Safe-zone Metrics</h3>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer" data-icon="expand_more">expand_more</span>
+</div>
+<div class="space-y-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-md">
+<div class="w-2 h-12 bg-secondary rounded-full"></div>
+<div>
+<p class="font-bold text-on-surface">Presidio Park</p>
+<p class="text-xs text-on-surface-variant">Active Safe-zone • 1.2km radius</p>
+</div>
+</div>
+<span class="text-secondary font-bold text-sm">SECURE</span>
+</div>
+<div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-3/4 shadow-[0_0_8px_rgba(173,198,255,0.6)]"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="absolute bottom-xxl right-lg hidden md:block z-10 w-80">
+<div class="glass glass-edge rounded-xl shadow-2xl overflow-hidden">
+<div class="p-md border-b border-outline-variant/10 bg-surface-container/50">
+<h3 class="font-bold text-on-surface flex items-center gap-md">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="history">history</span>
+                            Recent Routes
+                        </h3>
+</div>
+<div class="max-h-64 overflow-y-auto custom-scrollbar">
+<div class="p-md hover:bg-surface-variant/20 transition-colors border-b border-outline-variant/10 cursor-pointer">
+<div class="flex justify-between items-start mb-sm">
+<p class="font-bold text-sm">Morning Stretch</p>
+<span class="text-[10px] text-on-surface-variant">2h ago</span>
+</div>
+<div class="flex gap-md text-xs text-on-surface-variant">
+<span>2.1 km</span>
+<span>•</span>
+<span>24 min</span>
+</div>
+</div>
+<div class="p-md hover:bg-surface-variant/20 transition-colors border-b border-outline-variant/10 cursor-pointer">
+<div class="flex justify-between items-start mb-sm">
+<p class="font-bold text-sm">Sunset Run</p>
+<span class="text-[10px] text-on-surface-variant">Yesterday</span>
+</div>
+<div class="flex gap-md text-xs text-on-surface-variant">
+<span>4.8 km</span>
+<span>•</span>
+<span>52 min</span>
+</div>
+</div>
+<div class="p-md hover:bg-surface-variant/20 transition-colors cursor-pointer">
+<div class="flex justify-between items-start mb-sm">
+<p class="font-bold text-sm">Weekend Hike</p>
+<span class="text-[10px] text-on-surface-variant">Sat</span>
+</div>
+<div class="flex gap-md text-xs text-on-surface-variant">
+<span>12.4 km</span>
+<span>•</span>
+<span>3h 15m</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<div class="lg:hidden fixed bottom-0 w-full z-50 bg-surface-container-lowest/80 backdrop-blur-lg border-t border-outline-variant/10 shadow-[0_-10px_40px_rgba(5,102,217,0.1)] rounded-t-xl h-20">
+<div class="flex justify-around items-center h-full px-md pb-safe">
+<div class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 duration-200">
+<span class="material-symbols-outlined" data-icon="cognition">cognition</span>
+<span class="font-label-sm text-label-sm">AI</span>
+</div>
+<div class="flex flex-col items-center justify-center text-primary font-bold scale-110 active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" data-icon="route" style="font-variation-settings: 'FILL' 1;">route</span>
+<span class="font-label-sm text-label-sm">Track</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 duration-200">
+<span class="material-symbols-outlined" data-icon="center_focus_weak">center_focus_weak</span>
+<span class="font-label-sm text-label-sm">Scan</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 duration-200">
+<span class="material-symbols-outlined" data-icon="settings_voice">settings_voice</span>
+<span class="font-label-sm text-label-sm">Voice</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 duration-200">
+<span class="material-symbols-outlined" data-icon="vital_signs">vital_signs</span>
+<span class="font-label-sm text-label-sm">Health</span>
+</div>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(29, 26, 35, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(149, 142, 160, 0.1);
+        }
+        .glass-stroke {
+            border-top: 1px solid rgba(208, 188, 255, 0.2);
+            border-left: 1px solid rgba(208, 188, 255, 0.1);
+        }
+        .shimmer-border {
+            position: relative;
+            overflow: hidden;
+        }
+        .shimmer-border::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(208, 188, 255, 0.1), transparent 30%);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#23005c",
+                        "tertiary-fixed": "#ffdcbb",
+                        "on-error": "#690005",
+                        "secondary-fixed": "#d8e2ff",
+                        "surface-container-high": "#2c2832",
+                        "primary-fixed-dim": "#d0bcff",
+                        "on-secondary": "#002e6a",
+                        "secondary-container": "#0566d9",
+                        "outline": "#958ea0",
+                        "inverse-surface": "#e7e0ed",
+                        "tertiary-fixed-dim": "#ffb869",
+                        "on-primary-container": "#340080",
+                        "surface-variant": "#37333d",
+                        "secondary": "#adc6ff",
+                        "primary-fixed": "#e9ddff",
+                        "error-container": "#93000a",
+                        "tertiary-container": "#ca801e",
+                        "tertiary": "#ffb869",
+                        "on-primary": "#3c0091",
+                        "on-secondary-container": "#e6ecff",
+                        "primary-container": "#a078ff",
+                        "on-secondary-fixed-variant": "#004395",
+                        "on-secondary-fixed": "#001a42",
+                        "surface-dim": "#15121b",
+                        "on-error-container": "#ffdad6",
+                        "inverse-on-surface": "#322f39",
+                        "surface": "#15121b",
+                        "on-surface-variant": "#cbc3d7",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "surface-container-lowest": "#0f0d15",
+                        "on-surface": "#e7e0ed",
+                        "error": "#ffb4ab",
+                        "inverse-primary": "#6d3bd7",
+                        "primary": "#d0bcff",
+                        "surface-bright": "#3b3742",
+                        "surface-container-highest": "#37333d",
+                        "surface-container": "#211e27",
+                        "on-tertiary-fixed-variant": "#673d00",
+                        "outline-variant": "#494454",
+                        "on-tertiary": "#482900",
+                        "on-primary-fixed-variant": "#5516be",
+                        "on-tertiary-fixed": "#2c1700",
+                        "on-tertiary-container": "#3f2300",
+                        "surface-container-low": "#1d1a23",
+                        "on-background": "#e7e0ed",
+                        "background": "#15121b",
+                        "surface-tint": "#d0bcff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "xs": "4px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "unit": "4px",
+                        "xl": "40px",
+                        "xxl": "80px",
+                        "container-max": "1440px",
+                        "sm": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Geist"],
+                        "caption": ["Geist"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-md": ["Geist"],
+                        "display": ["Geist"],
+                        "body-lg": ["Geist"],
+                        "headline-lg-mobile": ["Geist"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "caption": ["14px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                        "display": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md overflow-x-hidden">
+<!-- TopAppBar -->
+<nav class="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-xl border-b border-outline-variant/10 shadow-lg shadow-on-secondary/5">
+<div class="flex justify-between items-center px-lg py-md w-full max-w-container-max mx-auto">
+<div class="flex items-center gap-md">
+<span class="font-display text-headline-md font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">PetMetric</span>
+</div>
+<div class="hidden lg:flex items-center gap-xl">
+<a class="text-primary font-bold transition-opacity hover:opacity-80" href="#">Intelligence</a>
+<a class="text-on-surface-variant transition-opacity hover:opacity-80" href="#">Technology</a>
+<a class="text-on-surface-variant transition-opacity hover:opacity-80" href="#">Data Privacy</a>
+</div>
+<div class="flex items-center gap-md">
+<button class="active:scale-95 transition-transform p-sm rounded-full bg-surface-container hover:bg-surface-variant">
+<span class="material-symbols-outlined text-primary" data-icon="settings_sparkle">settings</span>
+</button>
+<img alt="User profile photo" class="w-8 h-8 rounded-full border border-primary/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBm-7oIlcJpBsXMvAHFfrCNcLUBR4ZlZitJLhNFPEKhF1s5D559n14OyYZHlj9Bf9pjmTxdNhg0FbzBns1xYuEFi_e0j7_nLMBldWgvrPQsWSFq-yiBaXAHKx8MQo9CxctQIITT5foG6-XeSVJRR0pN8xEbBvB6P3yocPe7qgLTVltxZNWpezoBJ-v1ciFNgEUeW5JNBifGvclwemUA6J8pzq2k6OutJDFEjQ8i8XFVufu5UKsp9f_jbC5Ar3vXodKT5lZpNX23eR4"/>
+</div>
+</div>
+</nav>
+<main class="pt-xxl">
+<!-- Hero Section -->
+<section class="relative min-h-[795px] flex items-center justify-center overflow-hidden px-md">
+<div class="absolute inset-0 z-0">
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[120px]"></div>
+<div class="absolute top-1/4 right-0 w-[400px] h-[400px] bg-secondary/10 rounded-full blur-[100px]"></div>
+</div>
+<div class="relative z-10 max-w-container-max mx-auto grid lg:grid-cols-2 gap-xxl items-center">
+<div class="text-center lg:text-left space-y-lg">
+<div class="inline-flex items-center gap-sm px-md py-xs rounded-full border border-primary/30 bg-primary/5 text-primary text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]" data-icon="auto_awesome">auto_awesome</span>
+                        AI-DRIVEN PET COGNITION IS HERE
+                    </div>
+<h1 class="font-display text-display leading-none text-on-surface">
+                        Understand Your <br/>
+<span class="bg-clip-text text-transparent bg-gradient-to-r from-primary via-secondary to-primary-container">Pet Better</span>
+</h1>
+<p class="text-body-lg text-on-surface-variant max-w-xl mx-auto lg:mx-0">
+                        Harness the power of Silicon Valley noir technology to decode the biometric and emotional signals of your companions. Precise, data-driven, and visionary pet care.
+                    </p>
+<div class="flex flex-wrap items-center justify-center lg:justify-start gap-md pt-md">
+<button class="px-xl py-lg rounded-xl bg-gradient-to-r from-primary-container to-secondary text-on-primary-container font-bold shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all">
+                            Start Tracking
+                        </button>
+<button class="px-xl py-lg rounded-xl glass-card border border-outline-variant/30 text-on-surface hover:bg-surface-variant/20 transition-all">
+                            Open Dashboard
+                        </button>
+</div>
+</div>
+<div class="relative flex justify-center">
+<div class="relative w-full aspect-square max-w-lg">
+<!-- Futuristic Pet Visual -->
+<div class="absolute inset-0 rounded-3xl overflow-hidden glass-card glass-stroke shadow-2xl">
+<img class="w-full h-full object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-700" data-alt="A highly stylized cinematic portrait of a majestic dog looking forward with noble intensity. The background is a dark, Silicon Valley noir aesthetic with subtle holographic geometric data overlays representing neural activity. Lighting is cool-toned with sharp electric purple and deep blue accents reflecting off the pet's eyes, creating a futuristic high-tech atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPACl3F6lRl2sP81ibio7bQnKn39Obx-i5EZCtIATd81doiBcGcoUVaikidCiV792ceF5Qz6GyRAPkbEUp2SAlWsQ5BkCa7OU_UUGLdyc4YozBkexDam4IQw2j3MGftYmM2mMopfwiYj83-KhIurUOIIJbDiPw0LrB5JJA-hgFeI_HK-1IbipOLDuAXGOsFNec4fSfMzYkA9qZ_U2Xod9G0FIv3WxZurCHeoK5CnDwylmma5m3eqUo3YQZ1pMIy47YlrGiXxT2jBU"/>
+</div>
+<!-- Floating Glass Cards -->
+<div class="absolute -top-10 -right-10 glass-card p-lg rounded-xl glass-stroke shadow-2xl max-w-[200px] shimmer-border">
+<div class="flex items-center gap-md mb-md">
+<div class="w-10 h-10 rounded-lg bg-secondary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary" data-icon="cognition">cognition</span>
+</div>
+<div>
+<p class="text-label-sm text-secondary">Cognition</p>
+<p class="text-headline-md text-on-surface font-bold">98%</p>
+</div>
+</div>
+<div class="h-1 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full w-4/5 bg-secondary rounded-full"></div>
+</div>
+</div>
+<div class="absolute -bottom-12 -left-12 glass-card p-lg rounded-xl glass-stroke shadow-2xl">
+<div class="flex items-center gap-md">
+<div class="w-12 h-12 rounded-full border-2 border-primary-container border-t-transparent animate-spin-slow"></div>
+<div>
+<p class="text-label-sm text-on-surface-variant">Scanning Mood...</p>
+<p class="text-body-md text-primary font-bold">Optimal Balance</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Grid Feature Section -->
+<section class="py-xxl px-md max-w-container-max mx-auto">
+<div class="text-center mb-xxl">
+<h2 class="font-headline-lg text-headline-lg mb-md">Next-Gen Intelligence Hub</h2>
+<p class="text-body-md text-on-surface-variant max-w-2xl mx-auto">Integrated analytics and real-time monitoring designed for the discerning pet parent.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-lg">
+<!-- AI Mood Scanner -->
+<div class="md:col-span-2 lg:col-span-2 glass-card rounded-2xl p-lg glass-stroke group hover:border-primary/50 transition-all flex flex-col justify-between min-h-[300px]">
+<div class="flex justify-between items-start">
+<div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" data-icon="visibility">visibility</span>
+</div>
+<span class="text-label-sm text-primary-fixed-dim bg-primary/10 px-sm py-xs rounded">REAL-TIME</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md mb-sm">Mood Scan</h3>
+<p class="text-on-surface-variant mb-lg">Proprietary vision AI translates micro-expressions into actionable emotional insights.</p>
+<button class="w-full py-md rounded-lg border border-outline-variant hover:bg-primary/10 hover:text-primary transition-all flex items-center justify-center gap-md">
+                            Scan Mood <span class="material-symbols-outlined text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Health Vital Chart -->
+<div class="md:col-span-1 lg:col-span-2 glass-card rounded-2xl p-lg glass-stroke overflow-hidden flex flex-col min-h-[300px]">
+<div class="flex justify-between items-center mb-lg">
+<h3 class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">Vital Metrics</h3>
+<span class="material-symbols-outlined text-tertiary" data-icon="vital_signs">vital_signs</span>
+</div>
+<div class="flex-grow flex items-end gap-xs h-32">
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[40%] hover:bg-primary transition-all"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[60%] hover:bg-primary transition-all"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[45%] hover:bg-primary transition-all"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[80%] hover:bg-primary transition-all"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[65%] hover:bg-primary transition-all"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[90%] hover:bg-primary transition-all"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[75%] hover:bg-primary transition-all"></div>
+</div>
+<div class="mt-md pt-md border-t border-outline-variant/10">
+<p class="text-headline-md text-on-surface font-bold">112 BPM</p>
+<p class="text-label-sm text-on-surface-variant">Resting Heart Rate · Stable</p>
+</div>
+</div>
+<!-- Distance/Track Widget -->
+<div class="glass-card rounded-2xl p-lg glass-stroke flex flex-col justify-between">
+<span class="material-symbols-outlined text-secondary text-headline-md" data-icon="route">route</span>
+<div>
+<p class="text-label-sm text-on-surface-variant mb-xs">Daily Goal</p>
+<p class="text-headline-md font-bold text-on-surface">4.2 km</p>
+<p class="text-label-sm text-secondary">+12% vs Yesterday</p>
+</div>
+</div>
+<!-- AI Hub Widget -->
+<div class="glass-card rounded-2xl p-lg glass-stroke bg-gradient-to-br from-primary/5 to-transparent">
+<div class="mb-lg">
+<span class="material-symbols-outlined text-primary-fixed-dim" data-icon="psychology">psychology</span>
+</div>
+<h4 class="font-bold text-on-surface mb-xs">Neural Sync</h4>
+<p class="text-caption text-on-surface-variant">Active processing of behavior patterns for predictive health alerts.</p>
+</div>
+<!-- Voice Commands -->
+<div class="md:col-span-2 glass-card rounded-2xl p-lg glass-stroke flex items-center gap-xl">
+<div class="relative">
+<div class="w-16 h-16 rounded-full bg-secondary-container/20 flex items-center justify-center shimmer-border">
+<span class="material-symbols-outlined text-secondary" data-icon="settings_voice">settings_voice</span>
+</div>
+</div>
+<div>
+<h4 class="font-headline-md text-on-surface">Voice Diagnostics</h4>
+<p class="text-body-md text-on-surface-variant">Identify respiratory anomalies through acoustic signature analysis.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- CTA Section -->
+<section class="py-xxl px-md mb-xxl">
+<div class="max-w-4xl mx-auto glass-card rounded-3xl p-xxl text-center glass-stroke relative overflow-hidden">
+<div class="absolute top-0 right-0 w-64 h-64 bg-primary/10 blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
+<h2 class="font-display text-headline-lg mb-lg relative z-10">The future of pet care is here.</h2>
+<p class="text-body-lg text-on-surface-variant mb-xl relative z-10">Join 50,000+ tech-forward pet parents who have already upgraded their companion's life.</p>
+<div class="flex flex-col sm:flex-row gap-md justify-center relative z-10">
+<button class="px-xl py-lg rounded-xl bg-primary text-on-primary font-bold hover:shadow-lg hover:shadow-primary/30 transition-all">Get PetMetric Pro</button>
+<button class="px-xl py-lg rounded-xl border border-outline-variant text-on-surface hover:bg-surface-variant transition-all">Schedule Demo</button>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="lg:hidden fixed bottom-0 w-full z-50 bg-surface-container-lowest/80 backdrop-blur-lg border-t border-outline-variant/10 shadow-[0_-10px_40px_rgba(5,102,217,0.1)] rounded-t-xl">
+<div class="flex justify-around items-center h-20 px-md pb-safe">
+<div class="flex flex-col items-center justify-center text-primary font-bold scale-110 active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" data-icon="cognition">cognition</span>
+<span class="font-label-sm text-label-sm">AI</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" data-icon="route">route</span>
+<span class="font-label-sm text-label-sm">Track</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" data-icon="center_focus_weak">center_focus_weak</span>
+<span class="font-label-sm text-label-sm">Scan</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" data-icon="settings_voice">settings_voice</span>
+<span class="font-label-sm text-label-sm">Voice</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" data-icon="vital_signs">vital_signs</span>
+<span class="font-label-sm text-label-sm">Health</span>
+</div>
+</div>
+</nav>
+<!-- Sidebar (Desktop Drawer Preview) -->
+<aside class="hidden lg:flex fixed left-0 top-xxl h-[calc(100vh-80px)] w-20 flex-col items-center py-xl gap-xl glass-card border-r border-outline-variant/20 z-40">
+<div class="flex flex-col gap-lg items-center">
+<button class="w-12 h-12 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center shadow-lg active:translate-x-1 transition-transform">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+</button>
+<button class="w-12 h-12 rounded-lg text-on-surface-variant hover:bg-surface-variant/30 flex items-center justify-center transition-all">
+<span class="material-symbols-outlined" data-icon="distance">distance</span>
+</button>
+<button class="w-12 h-12 rounded-lg text-on-surface-variant hover:bg-surface-variant/30 flex items-center justify-center transition-all">
+<span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+</button>
+<button class="w-12 h-12 rounded-lg text-on-surface-variant hover:bg-surface-variant/30 flex items-center justify-center transition-all">
+<span class="material-symbols-outlined" data-icon="favorite">favorite</span>
+</button>
+</div>
+</aside>
+<footer class="py-xxl px-md border-t border-outline-variant/10 glass-card">
+<div class="max-w-container-max mx-auto flex flex-col md:flex-row justify-between gap-xl">
+<div>
+<span class="font-display text-headline-md font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">PetMetric</span>
+<p class="text-caption text-on-surface-variant mt-md max-w-xs">Pioneering the intersection of pet biometrics and artificial intelligence. Built in California.</p>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-xl">
+<div class="flex flex-col gap-md">
+<p class="font-bold text-on-surface">Platform</p>
+<a class="text-caption text-on-surface-variant hover:text-primary transition-colors" href="#">Intelligence</a>
+<a class="text-caption text-on-surface-variant hover:text-primary transition-colors" href="#">Mood Scan</a>
+<a class="text-caption text-on-surface-variant hover:text-primary transition-colors" href="#">Health Hub</a>
+</div>
+<div class="flex flex-col gap-md">
+<p class="font-bold text-on-surface">Company</p>
+<a class="text-caption text-on-surface-variant hover:text-primary transition-colors" href="#">About Us</a>
+<a class="text-caption text-on-surface-variant hover:text-primary transition-colors" href="#">Careers</a>
+<a class="text-caption text-on-surface-variant hover:text-primary transition-colors" href="#">Ethics</a>
+</div>
+<div class="flex flex-col gap-md">
+<p class="font-bold text-on-surface">Legal</p>
+<a class="text-caption text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy</a>
+<a class="text-caption text-on-surface-variant hover:text-primary transition-colors" href="#">Terms</a>
+<a class="text-caption text-on-surface-variant hover:text-primary transition-colors" href="#">Security</a>
+</div>
+</div>
+</div>
+<div class="max-w-container-max mx-auto mt-xxl pt-lg border-t border-outline-variant/5 text-center text-label-sm text-on-surface-variant/40">
+            © 2024 PETMETRIC AI SYSTEMS. ALL RIGHTS RESERVED.
+        </div>
+</footer>
+</body></html>

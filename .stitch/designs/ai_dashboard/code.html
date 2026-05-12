@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PetMetric AI Smart Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(29, 26, 35, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(149, 142, 160, 0.1);
+            box-shadow: 0 40px 40px -20px rgba(5, 102, 217, 0.05);
+        }
+        .glass-card-border {
+            border-top: 1px solid rgba(208, 188, 255, 0.15);
+            border-left: 1px solid rgba(208, 188, 255, 0.1);
+        }
+        .shimmer-ai {
+            background: linear-gradient(90deg, rgba(208,188,255,0) 0%, rgba(208,188,255,0.05) 50%, rgba(208,188,255,0) 100%);
+            background-size: 200% 100%;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #494454; border-radius: 10px; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#23005c",
+                        "tertiary-fixed": "#ffdcbb",
+                        "on-error": "#690005",
+                        "secondary-fixed": "#d8e2ff",
+                        "surface-container-high": "#2c2832",
+                        "primary-fixed-dim": "#d0bcff",
+                        "on-secondary": "#002e6a",
+                        "secondary-container": "#0566d9",
+                        "outline": "#958ea0",
+                        "inverse-surface": "#e7e0ed",
+                        "tertiary-fixed-dim": "#ffb869",
+                        "on-primary-container": "#340080",
+                        "surface-variant": "#37333d",
+                        "secondary": "#adc6ff",
+                        "primary-fixed": "#e9ddff",
+                        "error-container": "#93000a",
+                        "tertiary-container": "#ca801e",
+                        "tertiary": "#ffb869",
+                        "on-primary": "#3c0091",
+                        "on-secondary-container": "#e6ecff",
+                        "primary-container": "#a078ff",
+                        "on-secondary-fixed-variant": "#004395",
+                        "on-secondary-fixed": "#001a42",
+                        "surface-dim": "#15121b",
+                        "on-error-container": "#ffdad6",
+                        "inverse-on-surface": "#322f39",
+                        "surface": "#15121b",
+                        "on-surface-variant": "#cbc3d7",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "surface-container-lowest": "#0f0d15",
+                        "on-surface": "#e7e0ed",
+                        "error": "#ffb4ab",
+                        "inverse-primary": "#6d3bd7",
+                        "primary": "#d0bcff",
+                        "surface-bright": "#3b3742",
+                        "surface-container-highest": "#37333d",
+                        "surface-container": "#211e27",
+                        "on-tertiary-fixed-variant": "#673d00",
+                        "outline-variant": "#494454",
+                        "on-tertiary": "#482900",
+                        "on-primary-fixed-variant": "#5516be",
+                        "on-tertiary-fixed": "#2c1700",
+                        "on-tertiary-container": "#3f2300",
+                        "surface-container-low": "#1d1a23",
+                        "on-background": "#e7e0ed",
+                        "background": "#15121b",
+                        "surface-tint": "#d0bcff"
+                    },
+                    "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                    "spacing": { "gutter": "24px", "xs": "4px", "md": "16px", "lg": "24px", "unit": "4px", "xl": "40px", "xxl": "80px", "container-max": "1440px", "sm": "8px" },
+                    "fontFamily": { "headline-lg": ["Geist"], "caption": ["Geist"], "label-sm": ["JetBrains Mono"], "headline-md": ["Geist"], "display": ["Geist"], "body-lg": ["Geist"], "headline-lg-mobile": ["Geist"], "body-md": ["Geist"] },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "caption": ["14px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "500" }],
+                        "display": ["64px", { "lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md overflow-x-hidden">
+<!-- Top Navigation -->
+<header class="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-xl border-b border-outline-variant/10 shadow-lg shadow-on-secondary/5">
+<div class="flex justify-between items-center px-lg py-md w-full max-w-container-max mx-auto">
+<div class="flex items-center gap-md">
+<span class="font-display text-headline-md font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">PetMetric</span>
+</div>
+<div class="flex items-center gap-lg">
+<div class="hidden md:flex gap-lg">
+<button class="font-body-md text-primary active:scale-95 transition-transform">Dashboard</button>
+<button class="font-body-md text-on-surface-variant hover:opacity-80 transition-opacity">Intelligence</button>
+<button class="font-body-md text-on-surface-variant hover:opacity-80 transition-opacity">Records</button>
+</div>
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary text-headline-md active:scale-95 transition-transform cursor-pointer">settings</span>
+<div class="w-10 h-10 rounded-full border-2 border-primary/20 overflow-hidden active:scale-95 transition-transform cursor-pointer">
+<img alt="User" class="w-full h-full object-cover" data-alt="A professional, high-resolution headshot of a modern tech-focused individual in a dark setting, subtly illuminated by purple and blue rim lighting. The style is Silicon Valley Noir, minimalist and sophisticated, with a blurred office background that emphasizes a high-status digital lifestyle." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDU3ksi1fPQn4rjJ58hih0T_3hExPoe6rxdLSZUckWQV9WNjKnqGiU2iM3pM7zWHGlifd_oN0yzXCRidxGSMZG6KiUnviAAvAIaADoRI49kqVpJ_HIVMOWENAk8UnYBF2nSsT5BTo9hWVcKxOor15i1iQfAce9JkYBMSvFx9vQNb4_dgBWtzeBbcfNSCoM5_82B4PEh3k2sXzCo2GkVSKZ6gfZdqQcGk6WEAuwJ6oyCb2C8MNmc-lFyUuo8PT37ZPMjLRM22hOcCSM"/>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Sidebar Navigation (Desktop) -->
+<aside class="hidden lg:flex fixed left-0 top-0 h-screen w-72 rounded-r-xl bg-surface-container-low/90 backdrop-blur-2xl border-r border-outline-variant/20 shadow-2xl shadow-surface-container-lowest/50 flex-col p-md z-40 pt-32">
+<div class="mb-xxl px-md">
+<div class="flex items-center gap-md mb-xs">
+<div class="w-12 h-12 rounded-lg bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">pets</span>
+</div>
+<div>
+<p class="font-display text-primary font-bold">Pet Parent</p>
+<p class="font-label-sm text-on-surface-variant/60">Premium Member</p>
+</div>
+</div>
+<div class="mt-md bg-secondary-container/10 px-md py-xs rounded-full inline-flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px] text-secondary">bolt</span>
+<span class="font-label-sm text-secondary">AI Active</span>
+</div>
+</div>
+<nav class="space-y-sm">
+<a class="flex items-center gap-md px-md py-lg bg-secondary-container text-on-secondary-container font-bold rounded-lg transition-transform active:translate-x-1" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span>Intelligence</span>
+</a>
+<a class="flex items-center gap-md px-md py-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/30 rounded-lg transition-all active:translate-x-1" href="#">
+<span class="material-symbols-outlined">distance</span>
+<span>Walk Track</span>
+</a>
+<a class="flex items-center gap-md px-md py-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/30 rounded-lg transition-all active:translate-x-1" href="#">
+<span class="material-symbols-outlined">visibility</span>
+<span>Mood Scan</span>
+</a>
+<a class="flex items-center gap-md px-md py-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/30 rounded-lg transition-all active:translate-x-1" href="#">
+<span class="material-symbols-outlined">favorite</span>
+<span>Health Hub</span>
+</a>
+<a class="flex items-center gap-md px-md py-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/30 rounded-lg transition-all active:translate-x-1" href="#">
+<span class="material-symbols-outlined">description</span>
+<span>Records</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content Canvas -->
+<main class="lg:ml-72 pt-32 pb-32 px-md lg:px-xxl min-h-screen">
+<!-- Welcome Hero Section -->
+<section class="mb-xxl">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-lg">
+<div>
+<h1 class="font-headline-lg text-headline-lg mb-xs">Welcome back, Jasper.</h1>
+<p class="font-body-lg text-on-surface-variant/70">Your AI-companion system is running optimal diagnostic cycles.</p>
+</div>
+<div class="flex gap-md">
+<div class="glass-card glass-card-border px-lg py-md rounded-xl flex items-center gap-md">
+<div class="w-2 h-2 bg-primary rounded-full animate-pulse shadow-[0_0_8px_#d0bcff]"></div>
+<span class="font-label-sm uppercase tracking-widest text-primary">Live Tracking</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Grid Dashboard -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-lg">
+<!-- Main Live Status (Bento Large) -->
+<div class="md:col-span-8 glass-card glass-card-border rounded-xl p-lg overflow-hidden relative group">
+<div class="absolute inset-0 shimmer-ai opacity-20 pointer-events-none"></div>
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-xxl">
+<div>
+<span class="font-label-sm text-primary mb-xs block">CURRENT STATUS</span>
+<h2 class="font-headline-md text-headline-md">Motion Activity: Low</h2>
+</div>
+<div class="bg-surface-container-high p-md rounded-lg">
+<span class="material-symbols-outlined text-primary">motion_sensor_active</span>
+</div>
+</div>
+<div class="h-64 flex items-end gap-xs w-full">
+<!-- Simulated High-Fidelity Chart Bars -->
+<div class="flex-1 bg-primary/20 rounded-t-sm h-1/4 hover:bg-primary transition-colors"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-2/5 hover:bg-primary transition-colors"></div>
+<div class="flex-1 bg-primary/40 rounded-t-sm h-3/5 hover:bg-primary transition-colors"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-2/3 hover:bg-primary transition-colors"></div>
+<div class="flex-1 bg-primary rounded-t-sm h-5/6 shadow-[0_-4px_20px_rgba(208,188,255,0.4)]"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-1/2 hover:bg-primary transition-colors"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-3/4 hover:bg-primary transition-colors"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-1/3 hover:bg-primary transition-colors"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-1/4 hover:bg-primary transition-colors"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-2/5 hover:bg-primary transition-colors"></div>
+</div>
+<div class="flex justify-between mt-md font-label-sm text-on-surface-variant/40">
+<span>06:00 AM</span>
+<span>12:00 PM</span>
+<span>06:00 PM</span>
+</div>
+</div>
+</div>
+<!-- Heart Rate Monitor (Bento Small) -->
+<div class="md:col-span-4 glass-card glass-card-border rounded-xl p-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-md mb-lg">
+<div class="p-md bg-error-container/20 rounded-lg">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+<div>
+<p class="font-label-sm text-on-surface-variant">HEART RATE</p>
+<p class="font-headline-md text-headline-md">72 <span class="text-body-md opacity-40">BPM</span></p>
+</div>
+</div>
+<div class="w-full h-24 relative overflow-hidden">
+<svg class="absolute inset-0 w-full h-full" preserveaspectratio="none">
+<path d="M0 50 Q 20 40, 40 60 T 80 50 T 120 40 T 160 70 T 200 50 T 240 30 T 280 60 T 320 50" fill="none" stroke="#ffb4ab" stroke-width="2"></path>
+<defs>
+<lineargradient id="heartGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#ffb4ab;stop-opacity:0.2"></stop>
+<stop offset="100%" style="stop-color:#ffb4ab;stop-opacity:0"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+</div>
+<div class="pt-md border-t border-outline-variant/10">
+<p class="font-caption text-on-surface-variant/60">Resting rate consistent with deep sleep recovery phase.</p>
+</div>
+</div>
+<!-- AI Generated Insights (Bento Horizontal) -->
+<div class="md:col-span-12 glass-card glass-card-border rounded-xl p-lg flex flex-col md:flex-row gap-xl relative overflow-hidden">
+<div class="absolute right-0 top-0 w-64 h-64 bg-primary/10 blur-[100px] rounded-full"></div>
+<div class="flex-shrink-0">
+<div class="w-16 h-16 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-fixed text-headline-md">cognition</span>
+</div>
+</div>
+<div class="flex-grow">
+<span class="font-label-sm text-secondary uppercase tracking-widest block mb-sm">AI INSIGHT • 2 MINUTES AGO</span>
+<h3 class="font-headline-md text-headline-md mb-md">Optimal Health Pattern Detected</h3>
+<p class="font-body-lg text-on-surface-variant max-w-3xl">Based on the last 48 hours of motion and biometric data, Jasper's vitality index has increased by 14%. The recent dietary adjustment is positively impacting metabolic recovery during rest cycles. Recommendation: Maintain current evening activity levels.</p>
+</div>
+<div class="flex-shrink-0 flex items-center">
+<button class="px-lg py-md rounded-full border border-outline-variant hover:bg-surface-variant transition-colors font-body-md text-on-surface">View Analysis</button>
+</div>
+</div>
+<!-- Sleep Quality (Bento Small) -->
+<div class="md:col-span-4 glass-card glass-card-border rounded-xl p-lg">
+<div class="flex justify-between items-start mb-xxl">
+<div>
+<span class="font-label-sm text-on-surface-variant">SLEEP QUALITY</span>
+<h4 class="font-headline-md text-headline-md">88%</h4>
+</div>
+<div class="w-12 h-12 rounded-full border-4 border-secondary/20 border-t-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary text-md">bedtime</span>
+</div>
+</div>
+<div class="space-y-md">
+<div class="flex justify-between font-label-sm">
+<span class="text-on-surface-variant/60">Deep Sleep</span>
+<span>4h 22m</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full">
+<div class="bg-secondary h-full rounded-full w-[65%]"></div>
+</div>
+<div class="flex justify-between font-label-sm">
+<span class="text-on-surface-variant/60">REM Cycle</span>
+<span>2h 10m</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full">
+<div class="bg-primary h-full rounded-full w-[35%]"></div>
+</div>
+</div>
+</div>
+<!-- Live Event Timeline (Bento Medium) -->
+<div class="md:col-span-8 glass-card glass-card-border rounded-xl p-lg">
+<div class="flex justify-between items-center mb-lg">
+<h4 class="font-headline-md text-headline-md">Event Log</h4>
+<span class="font-label-sm text-primary uppercase">Real-time Feed</span>
+</div>
+<div class="space-y-lg">
+<div class="flex items-start gap-lg relative pb-md">
+<div class="absolute left-[7px] top-4 w-[2px] h-full bg-outline-variant/30"></div>
+<div class="w-4 h-4 rounded-full bg-primary mt-1.5 z-10"></div>
+<div class="flex-grow">
+<div class="flex justify-between items-center mb-xs">
+<span class="font-body-md font-bold">Activity Phase Started</span>
+<span class="font-label-sm text-on-surface-variant/40">14:22</span>
+</div>
+<p class="font-caption text-on-surface-variant">Moderate play detected in the Living Room zone.</p>
+</div>
+</div>
+<div class="flex items-start gap-lg relative pb-md">
+<div class="absolute left-[7px] top-4 w-[2px] h-full bg-outline-variant/30"></div>
+<div class="w-4 h-4 rounded-full bg-outline-variant mt-1.5 z-10"></div>
+<div class="flex-grow">
+<div class="flex justify-between items-center mb-xs">
+<span class="font-body-md font-bold">Health Scan Complete</span>
+<span class="font-label-sm text-on-surface-variant/40">12:05</span>
+</div>
+<p class="font-caption text-on-surface-variant">Vitals synchronized with PetMetric Cloud.</p>
+</div>
+</div>
+<div class="flex items-start gap-lg">
+<div class="w-4 h-4 rounded-full bg-outline-variant mt-1.5 z-10"></div>
+<div class="flex-grow">
+<div class="flex justify-between items-center mb-xs">
+<span class="font-body-md font-bold">Morning Walk Recorded</span>
+<span class="font-label-sm text-on-surface-variant/40">08:30</span>
+</div>
+<p class="font-caption text-on-surface-variant">2.4 miles • Duration 45m • High engagement.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation (Mobile) -->
+<nav class="lg:hidden fixed bottom-0 w-full z-50 rounded-t-xl bg-surface-container-lowest/80 backdrop-blur-lg border-t border-outline-variant/10 shadow-[0_-10px_40px_rgba(5,102,217,0.1)]">
+<div class="flex justify-around items-center h-20 px-md pb-safe">
+<button class="flex flex-col items-center justify-center text-primary font-bold scale-110 active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">cognition</span>
+<span class="font-label-sm text-label-sm">AI</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined">route</span>
+<span class="font-label-sm text-label-sm">Track</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined">center_focus_weak</span>
+<span class="font-label-sm text-label-sm">Scan</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined">settings_voice</span>
+<span class="font-label-sm text-label-sm">Voice</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined">vital_signs</span>
+<span class="font-label-sm text-label-sm">Health</span>
+</button>
+</div>
+</nav>
+</body></html>

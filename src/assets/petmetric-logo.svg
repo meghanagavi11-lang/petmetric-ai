@@ -1,0 +1,35 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7c3aed;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#06b6d4;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background circle with gradient -->
+  <circle cx="100" cy="100" r="90" fill="url(#logoGradient)" opacity="0.1"/>
+  
+  <!-- Main brain/paw icon -->
+  <g transform="translate(100, 100)" filter="url(#glow)">
+    <!-- Brain circuit pattern -->
+    <path d="M-30,-20 C-35,-25 -25,-25 -20,-20 L-15,-20 C-10,-25 -5,-25 0,-20 L15,-20 C20,-25 25,-25 30,-20 L30,-10 C25,-5 20,-5 15,-10 L15,-10 C10,-5 5,-5 0,-10 L-15,-10 C-20,-5 -25,-5 -30,-10 Z" fill="url(#logoGradient)" opacity="0.8"/>
+    <path d="M-20,-5 C-15,-10 -10,-10 -5,-5 L5,-5 C10,-10 15,-10 20,-5 L20,5 C15,10 10,10 5,5 L-5,5 C-10,10 -15,10 -20,5 Z" fill="url(#logoGradient)" opacity="0.6"/>
+    <path d="M-10,10 C-5,5 0,5 5,10 L10,10 C15,5 20,5 25,10 L25,20 C20,25 15,25 10,20 L-10,20 C-15,25 -20,25 -25,20 Z" fill="url(#logoGradient)" opacity="0.4"/>
+    
+    <!-- Paw print -->
+    <circle cx="-15" cy="15" r="4" fill="url(#logoGradient)" opacity="0.9"/>
+    <circle cx="0" cy="20" r="3.5" fill="url(#logoGradient)" opacity="0.9"/>
+    <circle cx="15" cy="15" r="4" fill="url(#logoGradient)" opacity="0.9"/>
+    <ellipse cx="0" cy="25" rx="8" ry="6" fill="url(#logoGradient)" opacity="0.7"/>
+  </g>
+  
+  <!-- Text "PM" -->
+  <text x="100" y="140" font-family="Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="url(#logoGradient)" opacity="0.8">PM</text>
+</svg>
