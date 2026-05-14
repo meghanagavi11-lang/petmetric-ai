@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Play, Pause, RotateCcw, Shield, Sparkles, Navigation, Target } from 'lucide-react';
 import { useDashboard } from '../context/DashboardContext';
@@ -98,7 +98,7 @@ export const Tracking: React.FC = () => {
   }, []);
 
   // Haversine formula for distance between two points in meters
-  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+  const calculateDistance = useCallback((lat1: number, lon1: number, lat2: number, lon2: number) => {
     const R = 6371e3; // Earth's radius in meters
     const dLat = (lat2 - lat1) * Math.PI / 180;
     const dLon = (lon2 - lon1) * Math.PI / 180;
@@ -108,7 +108,7 @@ export const Tracking: React.FC = () => {
       Math.sin(dLon / 2) * Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
-  };
+  }, []);
 
   // Tracking logic
   useEffect(() => {
@@ -131,24 +131,27 @@ export const Tracking: React.FC = () => {
           setCurrentLocation(prevLoc => {
             if (prevLoc && isTracking) {
               const d = calculateDistance(prevLoc.lat, prevLoc.lng, latitude, longitude);
-              if (d > 2) {
+              if (d > 3) { // 3 meter threshold to reduce noise
                 setDistance(prev => prev + d);
+                // Background log
+                if (user) {
+                  addDoc(collection(db, 'gpsLogs'), {
+                    lat: latitude,
+                    lng: longitude,
+                    timestamp: new Date().toISOString(),
+                    activity: 'Active Movement',
+                    ownerId: user.id
+                  }).catch(e => console.warn('GPS log failed:', e));
+                }
               }
             }
+            // SYNC TO SESSION STORAGE FOR NEARBY CLINICS
+            sessionStorage.setItem('petmetric_live_gps', JSON.stringify({ lat: latitude, lng: longitude, timestamp: Date.now() }));
             return { lat: latitude, lng: longitude };
           });
           
           setGpsStatus('locked');
-          await recordGPSActivity(1);
-          
-          await addDoc(collection(db, 'gpsLogs'), {
-            lat: latitude,
-            lng: longitude,
-            timestamp: new Date().toISOString(),
-            activity: 'Active Movement',
-            ownerId: user.id
-          });
-
+          recordGPSActivity(1);
           setError(null);
         },
         (err) => {
@@ -172,7 +175,7 @@ export const Tracking: React.FC = () => {
       if (watchId) navigator.geolocation.clearWatch(watchId);
       if (interval) clearInterval(interval);
     };
-  }, [isTracking]);
+  }, [isTracking, user, calculateDistance, recordGPSActivity]);
 
   const stopTracking = () => {
     setSessionSummary({ distance, duration: elapsed });

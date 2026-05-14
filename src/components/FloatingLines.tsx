@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useCallback } from 'react';
+import { useTheme } from '../context/ThemeContext';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FloatingLines — React Bits style canvas-based animated background
@@ -66,7 +67,7 @@ const WAVE_CONFIG: Record<'top' | 'middle' | 'bottom', { freqX: number; freqY: n
   bottom: { freqX: 0.004,  freqY: 0.5, phaseOffset: Math.PI / 1.5, ampScale: 0.85 },
 };
 
-import { useTheme } from '../context/ThemeContext';
+
 
 const FloatingLines: React.FC<FloatingLinesProps> = ({
   enabledWaves = ['top', 'middle', 'bottom'],

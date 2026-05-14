@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Heart, MapPin, Clock, PhoneCall, Calendar, Plus, ShieldAlert,
   ChevronRight, Star, CheckCircle2, Syringe, Droplets, Utensils, Search, X,
   AlertTriangle, Ambulance as AmbulanceIcon, FileText,
-  Navigation, ExternalLink, Sparkles, Activity
+  Navigation, ExternalLink, Sparkles, Activity, Target
 } from 'lucide-react';
 import { useDashboard } from '../context/DashboardContext';
 import { useHospitals, type Hospital } from '../context/HospitalContext';
@@ -49,6 +49,21 @@ const DEFAULT_VACCINATIONS: VaccinationRecord[] = [
   { id: '4', name: 'Bordetella', petName: 'Luna', date: '2024-03-05', dueDate: '2025-03-05', vetName: 'Dr. Wilson', status: 'Pending' },
 ];
 
+const WELLNESS_SUGGESTIONS = {
+  Dog: [
+    { title: 'Morning Walk', icon: Navigation, desc: 'Don\'t forget a 15-minute brisk walk to stimulate energy.', category: 'activity' },
+    { title: 'Training Session', icon: Sparkles, desc: 'Spend 5 minutes on basic commands for mental stimulation.', category: 'activity' },
+    { title: 'Fresh Water', icon: Droplets, desc: 'Rinse and refill water bowl to ensure maximum hydration.', category: 'hydration' },
+    { title: 'Chew Toy', icon: Activity, desc: 'Provide a dental chew to maintain oral health today.', category: 'nutrition' },
+  ],
+  Cat: [
+    { title: 'Feather Play', icon: Sparkles, desc: 'Engage in 10 minutes of active play to mimic hunting.', category: 'activity' },
+    { title: 'High Surface Access', icon: Target, desc: 'Ensure your cat can reach their favorite high perches.', category: 'activity' },
+    { title: 'Wet Food Mix', icon: Utensils, desc: 'Add some wet food to increase overall moisture intake.', category: 'hydration' },
+    { title: 'Scratch Time', icon: Activity, desc: 'Verify scratch posts are accessible and in good condition.', category: 'activity' },
+  ]
+};
+
 const HospitalSkeleton: React.FC = () => (
   <div className="bg-surfaceElevated/40 backdrop-blur-md border border-on-surface/5 rounded-3xl overflow-hidden flex flex-col sm:flex-row animate-pulse">
     <div className="p-5 md:p-6 flex-1 flex flex-col justify-between">
@@ -74,13 +89,76 @@ const HospitalSkeleton: React.FC = () => (
   </div>
 );
 
+const HospitalCard = React.memo(({ hospital, index, openBooking, fetchDetails, openInGoogleMaps }: { 
+  hospital: Hospital, 
+  index: number, 
+  openBooking: (h: Hospital) => void,
+  fetchDetails: (id: string) => void,
+  openInGoogleMaps: (h: Hospital) => void
+}) => (
+  <motion.div 
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: Math.min(index * 0.05, 0.3) }}
+    className="bg-surfaceElevated/40 backdrop-blur-xl border border-on-surface/10 rounded-3xl overflow-hidden group hover:bg-on-surface/[0.08] transition-all flex flex-col sm:flex-row shadow-sm hover:shadow-xl hover:shadow-primary/5"
+  >
+    <div className="p-5 md:p-6 flex-1 flex flex-col justify-between">
+      <div>
+        <div className="flex items-start justify-between mb-2">
+          <div className="max-w-[70%]">
+            <h3 className="text-lg md:text-xl font-bold group-hover:text-primary transition-colors text-on-surface truncate">{hospital.name}</h3>
+            <p className="text-xs md:text-sm text-on-surface-variant mt-1 line-clamp-1">{hospital.address}</p>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <div className="flex items-center gap-1 bg-on-surface/5 px-2 py-1 rounded-lg flex-shrink-0">
+              <Star className="w-3 h-3 text-warning fill-warning" />
+              <span className="text-xs font-bold text-on-surface">{hospital.rating || 'N/A'}</span>
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-4 mt-3 text-xs md:text-sm text-on-surface-variant">
+          <span className="flex items-center gap-1 font-medium"><Navigation className="w-4 h-4 text-primary" />{hospital.distance} away</span>
+          <span className={`flex items-center gap-1 font-semibold ${hospital.status === 'Open' ? 'text-success' : 'text-error'}`}><CheckCircle2 className="w-4 h-4" />{hospital.status}</span>
+        </div>
+      </div>
+      <div className="mt-4 md:mt-6 flex flex-wrap items-center gap-3">
+        <button onClick={() => {
+          fetchDetails(hospital.id);
+          openBooking(hospital);
+        }} className="flex-1 min-w-[120px] bg-primary hover:bg-primary-fixed py-3.5 rounded-2xl font-bold transition-all text-sm text-white shadow-lg shadow-primary/20">Book Visit</button>
+        <button onClick={() => openInGoogleMaps(hospital)} className="flex items-center gap-2 px-5 py-3.5 bg-on-surface/5 rounded-2xl border border-on-surface/10 hover:bg-on-surface/10 transition-all text-sm font-semibold">
+          <ExternalLink className="w-4 h-4" /> Maps
+        </button>
+        {hospital.phone ? (
+          <a href={`tel:${hospital.phone.replace(/[^0-9+]/g, '')}`} className="w-12 h-12 bg-success/10 rounded-2xl flex items-center justify-center border border-success/20 hover:bg-success/20 transition-all">
+            <PhoneCall className="w-5 h-5 text-success" />
+          </a>
+        ) : (
+          <button 
+            onClick={() => fetchDetails(hospital.id)}
+            className="w-12 h-12 bg-on-surface/5 rounded-2xl flex items-center justify-center border border-on-surface/10 hover:bg-on-surface/10 transition-all"
+          >
+            <PhoneCall className="w-5 h-5 text-on-surface-variant/40" />
+          </button>
+        )}
+      </div>
+    </div>
+  </motion.div>
+));
+
 
 export const Health: React.FC = () => {
-  const { vitals, updateVitals, addActivity } = useDashboard();
+  const { vitals, petType, updateVitals, addActivity } = useDashboard();
   const { hospitals, currentCoords, loading: loadingHospitals, error: locationError, prefetchData, fetchDetails } = useHospitals();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'wellness' | 'clinics' | 'appointments' | 'emergency'>('wellness');
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedHospital, setSelectedHospital] = useState<Hospital | null>(null);
   const [bookingDate, setBookingDate] = useState('');
@@ -123,13 +201,20 @@ export const Health: React.FC = () => {
     return () => unsubscribe();
   }, [user]);
 
+  // Trigger data fetch when clinics tab is selected
+  useEffect(() => {
+    if (activeTab === 'clinics' && hospitals.length === 0) {
+      prefetchData();
+    }
+  }, [activeTab, hospitals.length, prefetchData]);
+
   // Card-first rendering: Load map after a short delay
   useEffect(() => {
-    if (activeTab === 'clinics' && hospitals.length > 0) {
+    if (activeTab === 'clinics' && currentCoords) {
       const timer = setTimeout(() => setMapLoaded(true), 800);
       return () => clearTimeout(timer);
     }
-  }, [activeTab, hospitals.length]);
+  }, [activeTab, currentCoords]);
 
   // Hide navbar when vaccination modal is open
   useEffect(() => {
@@ -145,16 +230,22 @@ export const Health: React.FC = () => {
       if (navbar) (navbar as HTMLElement).style.display = 'block';
     };
   }, [showVaccinationModal]);
-  const openInGoogleMaps = (h: Hospital) => {
+  const openInGoogleMaps = useCallback((h: Hospital) => {
     const url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(h.name)}&destination_place_id=${h.placeId}`;
     window.open(url, '_blank');
-  };
+  }, []);
 
-  const dynamicVitals = [
+  const openBooking = useCallback((hospital: Hospital) => {
+    setSelectedHospital(hospital);
+    setBookingConfirmed(false);
+    setShowBookingModal(true);
+  }, []);
+
+  const dynamicVitals = useMemo(() => [
     { id: 'hydration', label: 'Hydration', value: `${(vitals.hydration * 1.2).toFixed(0)}ml`, target: '1.2L', icon: Droplets, color: 'text-primary', bg: 'bg-primary/10', progress: vitals.hydration },
     { id: 'nutrition', label: 'Nutrition', value: `${(vitals.nutrition * 6.5).toFixed(0)}kcal`, target: '650kcal', icon: Utensils, color: 'text-accent', bg: 'bg-accent/10', progress: vitals.nutrition },
     { id: 'activity', label: 'Activity', value: `${(vitals.activity * 0.6).toFixed(0)}min`, target: '60min', icon: Clock, color: 'text-secondary', bg: 'bg-secondary/10', progress: vitals.activity },
-  ];
+  ], [vitals]);
 
   const handleVitalUpdate = (id: string) => {
     setSelectedVital(id as any);
@@ -194,20 +285,18 @@ export const Health: React.FC = () => {
 
   const [selectedCategory, setSelectedCategory] = useState<Hospital['category'] | 'all' | 'emergency'>('all');
 
-  const filteredHospitals = hospitals.filter(h => {
-    const matchesSearch = h.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         h.address.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    if (selectedCategory === 'all') return matchesSearch;
-    if (selectedCategory === 'emergency') return matchesSearch && h.status === 'Emergency Only';
-    return matchesSearch && h.category === selectedCategory;
-  });
+  const filteredHospitals = useMemo(() => {
+    return hospitals.filter(h => {
+      const matchesSearch = h.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+                           h.address.toLowerCase().includes(debouncedSearch.toLowerCase());
+      
+      if (selectedCategory === 'all') return matchesSearch;
+      if (selectedCategory === 'emergency') return matchesSearch && h.status === 'Emergency Only';
+      return matchesSearch && h.category === selectedCategory;
+    });
+  }, [hospitals, debouncedSearch, selectedCategory]);
 
-  const openBooking = (hospital: Hospital) => {
-    setSelectedHospital(hospital);
-    setBookingConfirmed(false);
-    setShowBookingModal(true);
-  };
+  /* openBooking moved up with useCallback */
 
   const confirmBooking = () => {
     setBookingConfirmed(true);
@@ -418,6 +507,27 @@ export const Health: React.FC = () => {
                       )}
                     </div>
                   </div>
+
+                  {/* Smart Suggestions (PRD 4.5) */}
+                  <div className="bg-surfaceElevated border border-on-surface/10 rounded-3xl p-6 md:p-8">
+                    <div className="flex items-center gap-3 mb-6">
+                      <Sparkles className="w-6 h-6 text-primary" />
+                      <h3 className="text-xl font-bold">Smart Wellness Tips</h3>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {WELLNESS_SUGGESTIONS[petType === 'Cat' ? 'Cat' : 'Dog'].map((tip, i) => (
+                        <div key={i} className="p-4 rounded-2xl bg-on-surface/5 border border-on-surface/5 flex gap-4 hover:bg-on-surface/[0.08] transition-all">
+                          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                            <tip.icon className="w-5 h-5 text-primary" />
+                          </div>
+                          <div>
+                            <p className="font-bold text-sm text-on-surface">{tip.title}</p>
+                            <p className="text-xs text-on-surface-variant/60 mt-1">{tip.desc}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </motion.div>
               )}
 
@@ -467,55 +577,14 @@ export const Health: React.FC = () => {
                     
                     {/* Nearest Clinics First */}
                     {filteredHospitals.map((hospital, index) => (
-                      <motion.div 
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: Math.min(index * 0.05, 0.3) }}
-                        key={hospital.id} 
-                        className="bg-surfaceElevated/40 backdrop-blur-xl border border-on-surface/10 rounded-3xl overflow-hidden group hover:bg-on-surface/[0.08] transition-all flex flex-col sm:flex-row shadow-sm hover:shadow-xl hover:shadow-primary/5"
-                      >
-                        <div className="p-5 md:p-6 flex-1 flex flex-col justify-between">
-                          <div>
-                            <div className="flex items-start justify-between mb-2">
-                              <div className="max-w-[70%]">
-                                <h3 className="text-lg md:text-xl font-bold group-hover:text-primary transition-colors text-on-surface truncate">{hospital.name}</h3>
-                                <p className="text-xs md:text-sm text-on-surface-variant mt-1 line-clamp-1">{hospital.address}</p>
-                              </div>
-                              <div className="flex flex-col items-end gap-2">
-                                <div className="flex items-center gap-1 bg-on-surface/5 px-2 py-1 rounded-lg flex-shrink-0">
-                                  <Star className="w-3 h-3 text-warning fill-warning" />
-                                  <span className="text-xs font-bold text-on-surface">{hospital.rating || 'N/A'}</span>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-4 mt-3 text-xs md:text-sm text-on-surface-variant">
-                              <span className="flex items-center gap-1 font-medium"><Navigation className="w-4 h-4 text-primary" />{hospital.distance} away</span>
-                              <span className={`flex items-center gap-1 font-semibold ${hospital.status === 'Open' ? 'text-success' : 'text-error'}`}><CheckCircle2 className="w-4 h-4" />{hospital.status}</span>
-                            </div>
-                          </div>
-                          <div className="mt-4 md:mt-6 flex flex-wrap items-center gap-3">
-                            <button onClick={() => {
-                              fetchDetails(hospital.id);
-                              openBooking(hospital);
-                            }} className="flex-1 min-w-[120px] bg-primary hover:bg-primary-fixed py-3.5 rounded-2xl font-bold transition-all text-sm text-white shadow-lg shadow-primary/20">Book Visit</button>
-                            <button onClick={() => openInGoogleMaps(hospital)} className="flex items-center gap-2 px-5 py-3.5 bg-on-surface/5 rounded-2xl border border-on-surface/10 hover:bg-on-surface/10 transition-all text-sm font-semibold">
-                              <ExternalLink className="w-4 h-4" /> Maps
-                            </button>
-                            {hospital.phone ? (
-                              <a href={`tel:${hospital.phone.replace(/[^0-9+]/g, '')}`} className="w-12 h-12 bg-success/10 rounded-2xl flex items-center justify-center border border-success/20 hover:bg-success/20 transition-all">
-                                <PhoneCall className="w-5 h-5 text-success" />
-                              </a>
-                            ) : (
-                              <button 
-                                onClick={() => fetchDetails(hospital.id)}
-                                className="w-12 h-12 bg-on-surface/5 rounded-2xl flex items-center justify-center border border-on-surface/10 hover:bg-on-surface/10 transition-all"
-                              >
-                                <PhoneCall className="w-5 h-5 text-on-surface-variant/40" />
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      </motion.div>
+                      <HospitalCard 
+                        key={hospital.id}
+                        hospital={hospital}
+                        index={index}
+                        openBooking={openBooking}
+                        fetchDetails={fetchDetails}
+                        openInGoogleMaps={openInGoogleMaps}
+                      />
                     ))}
                     {!loadingHospitals && filteredHospitals.length === 0 && !locationError && (
                       <div className="text-center py-12 bg-surfaceElevated rounded-3xl border border-on-surface/10">
@@ -525,10 +594,31 @@ export const Health: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Progressive Map Load (Quietly in background) */}
                   <div className="relative mt-8">
                     <React.Suspense fallback={null}>
-                      {mapLoaded && currentCoords ? (
+                      {locationError ? (
+                        <div className="w-full h-[300px] rounded-3xl bg-error/5 border border-error/20 flex flex-col items-center justify-center p-6 text-center">
+                          <AlertTriangle className="w-10 h-10 text-error mb-4 animate-pulse" />
+                          <p className="text-on-surface font-bold mb-2">Location Access Failed</p>
+                          <p className="text-xs text-on-surface-variant max-w-xs mb-4">{locationError}</p>
+                          <button 
+                            onClick={() => prefetchData()} 
+                            className="px-6 py-2 bg-primary text-white rounded-xl text-sm font-bold shadow-lg shadow-primary/20"
+                          >
+                            Retry Search
+                          </button>
+                        </div>
+                      ) : (loadingHospitals && !currentCoords) ? (
+                        <div className="w-full h-[300px] rounded-3xl bg-surfaceElevated/30 border border-on-surface/5 flex flex-col items-center justify-center">
+                          <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mb-4" />
+                          <p className="text-sm text-on-surface-variant font-medium animate-pulse">Detecting your location...</p>
+                        </div>
+                      ) : (loadingHospitals && hospitals.length === 0) ? (
+                        <div className="w-full h-[300px] rounded-3xl bg-surfaceElevated/30 border border-on-surface/5 flex flex-col items-center justify-center">
+                          <div className="w-8 h-8 border-3 border-secondary border-t-transparent rounded-full animate-spin mb-4" />
+                          <p className="text-sm text-on-surface-variant font-medium animate-pulse">Fetching nearby veterinary hospitals...</p>
+                        </div>
+                      ) : mapLoaded && currentCoords ? (
                         <HospitalMap
                           lat={currentCoords.lat}
                           lng={currentCoords.lng}
@@ -540,9 +630,9 @@ export const Health: React.FC = () => {
                           onRetry={prefetchData}
                         />
                       ) : (
-                        <div className="w-full h-[200px] rounded-3xl bg-surfaceElevated/30 border border-on-surface/5 flex flex-col items-center justify-center opacity-40">
-                          <MapPin className="w-6 h-6 text-primary/20 mb-2" />
-                          <p className="text-xs text-on-surface-variant/40">Map loading in background...</p>
+                        <div className="w-full h-[300px] rounded-3xl bg-surfaceElevated/30 border border-on-surface/5 flex flex-col items-center justify-center opacity-40">
+                          <MapPin className="w-8 h-8 text-primary/20 mb-3" />
+                          <p className="text-sm text-on-surface-variant/40">Searching for clinics in your area...</p>
                         </div>
                       )}
                     </React.Suspense>

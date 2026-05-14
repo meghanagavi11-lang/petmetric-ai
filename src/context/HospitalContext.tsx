@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef, useMemo } from 'react';
 
 declare global {
   interface Window {
@@ -55,7 +55,7 @@ function loadGoogleMapsScript(): Promise<void> {
   return scriptLoadingPromise;
 }
 
-export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const HospitalProvider = ({ children }: { children: React.ReactNode }) => {
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
   const [currentCoords, setCurrentCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [loading, setLoading] = useState(false);
@@ -64,7 +64,7 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   hospitalsRef.current = hospitals;
 
-  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+  const calculateDistance = useCallback((lat1: number, lon1: number, lat2: number, lon2: number) => {
     const R = 6371;
     const dLat = (lat2 - lat1) * Math.PI / 180;
     const dLon = (lon2 - lon1) * Math.PI / 180;
@@ -73,35 +73,8 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       Math.sin(dLon / 2) * Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return `${(R * c).toFixed(1)}km`;
-  };
-
-  const fetchHospitalsForType = useCallback((service: any, lat: number, lng: number, type: string, category: Hospital['category']): Promise<Hospital[]> => {
-    return new Promise((resolve) => {
-      const request = {
-        location: new window.google.maps.LatLng(lat, lng),
-        radius: 10000,
-        type: [type]
-      };
-      service.nearbySearch(request, (results: any[], status: any) => {
-        if (status === window.google.maps.places.PlacesServiceStatus.OK && results) {
-          resolve(results.map(place => ({
-            id: place.place_id,
-            name: place.name,
-            address: place.vicinity || 'Address not available',
-            rating: place.rating || 0,
-            distance: calculateDistance(lat, lng, place.geometry.location.lat(), place.geometry.location.lng()),
-            status: (place.opening_hours?.isOpen() ? 'Open' : 'Closed') as Hospital['status'],
-            phone: '',
-            location: { lat: place.geometry.location.lat(), lng: place.geometry.location.lng() },
-            placeId: place.place_id,
-            category
-          })));
-        } else {
-          resolve([]);
-        }
-      });
-    });
   }, []);
+
 
   const fetchDetailsByData = useCallback(async (hospital: Hospital): Promise<Hospital> => {
     if (hospital.phone) return hospital;
@@ -127,7 +100,7 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const prefetchData = useCallback(async () => {
-    // 1. Check Session Cache First - skip GPS entirely if valid
+    // 1. Check Session Cache First
     const cachedData = sessionStorage.getItem(CACHE_KEY);
     const cachedLocation = sessionStorage.getItem(LOCATION_CACHE_KEY);
     let hasValidCache = false;
@@ -142,92 +115,99 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setCurrentCoords({ lat, lng });
           hasValidCache = true;
         }
-      } catch {}
+      } catch { }
     }
 
     if (hasValidCache) return;
 
     setLoading(true);
+    setError(null);
 
-    // 2. GPS FIRST - get REAL device location immediately
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const { latitude, longitude } = position.coords;
-        setCurrentCoords({ lat: latitude, lng: longitude });
-        sessionStorage.setItem(LOCATION_CACHE_KEY, JSON.stringify({ lat: latitude, lng: longitude, timestamp: Date.now() }));
+    const startGPSFetch = (coords: { latitude: number, longitude: number }) => {
+      const { latitude, longitude } = coords;
+      setCurrentCoords({ lat: latitude, lng: longitude });
+      sessionStorage.setItem(LOCATION_CACHE_KEY, JSON.stringify({ lat: latitude, lng: longitude, timestamp: Date.now() }));
 
+      import('../lib/api').then(async ({ fetchWithRetry }) => {
         try {
-          await loadGoogleMapsScript();
-          const mapContainer = document.createElement('div');
-          const service = new window.google.maps.places.PlacesService(mapContainer);
+          const response = await fetchWithRetry(`/nearby-clinics?lat=${latitude}&lng=${longitude}`);
+          const results = await response.json();
 
-          // Fetch different types of pet services in parallel
-          const [vets, stores, pharmacies] = await Promise.all([
-            fetchHospitalsForType(service, latitude, longitude, 'veterinary_care', 'hospital'),
-            fetchHospitalsForType(service, latitude, longitude, 'pet_store', 'store'),
-            fetchHospitalsForType(service, latitude, longitude, 'pharmacy', 'pharmacy')
-          ]);
+          if (results.error) {
+             throw new Error(results.error);
+          }
 
-          const allResults = [...vets, ...stores, ...pharmacies]
-            .sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance));
+          const allResults = results.map((r: any) => ({
+            ...r,
+            placeId: r.id,
+            location: { lat: r.lat, lng: r.lng }, 
+            distance: calculateDistance(latitude, longitude, r.lat, r.lng),
+            category: r.category || 'hospital'
+          })).sort((a: Hospital, b: Hospital) => parseFloat(a.distance) - parseFloat(b.distance));
 
           if (allResults.length > 0) {
             setHospitals(allResults);
             hospitalsRef.current = allResults;
             sessionStorage.setItem(CACHE_KEY, JSON.stringify({ hospitals: allResults, timestamp: Date.now() }));
           } else {
-            // FALLBACK: If API returns nothing, use realistic simulated data centered on user
-            const { MOCK_CLINICS } = await import('../data/mockNearbyClinics');
-            const localMockData = MOCK_CLINICS.map((clinic) => {
-              const latOffset = (Math.random() - 0.5) * 0.05;
-              const lngOffset = (Math.random() - 0.5) * 0.05;
-              const lat = latitude + latOffset;
-              const lng = longitude + lngOffset;
-              return {
-                ...clinic,
-                location: { lat, lng },
-                distance: calculateDistance(latitude, longitude, lat, lng)
-              };
-            }).sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance));
-            
-            setHospitals(localMockData);
-            hospitalsRef.current = localMockData;
+            setError('No nearby veterinary hospitals found in this area.');
           }
-          
-          setLoading(false);
-        } catch (err) {
-          console.error('API Fetch error:', err);
-          setError('Failed to fetch real-time clinic data. Using simulated records.');
+        } catch (err: any) {
+          console.error('Backend Fetch error:', err);
+          setError(err.message || 'Backend offline or search failed. Please try again.');
+        } finally {
           setLoading(false);
         }
-      },
+      });
+    };
+
+    // 2. CHECK GPS TRACKER LOCATION FIRST
+    const trackerLoc = sessionStorage.getItem('petmetric_live_gps');
+    if (trackerLoc) {
+      try {
+        const { lat, lng } = JSON.parse(trackerLoc);
+        startGPSFetch({ latitude: lat, longitude: lng });
+        return;
+      } catch (e) {
+        console.warn('Failed to parse tracker location', e);
+      }
+    }
+
+    // 3. GET REAL DEVICE LOCATION
+    navigator.geolocation.getCurrentPosition(
+      (pos) => startGPSFetch(pos.coords),
       (err) => {
-        const messages: Record<number, string> = {
-          1: 'Location access denied. Please enable GPS in your browser settings.',
-          2: 'GPS unavailable. Please try again in an open area.',
-          3: 'GPS timed out. Please try again.',
-        };
-        setError(messages[err.code] || 'Location error. Please try again.');
+        console.error('GPS Error:', err.message);
+        setError('Please allow location access to find nearby veterinary clinics.');
         setLoading(false);
       },
-      { enableHighAccuracy: true, timeout: 3000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
     );
-  }, [fetchHospitalsForType, fetchDetailsByData]);
+  }, [calculateDistance]);
 
   const fetchDetails = useCallback(async (id: string) => {
-    const hospital = hospitalsRef.current.find(h => h.id === id);
+    const hospital = hospitalsRef.current.find((h: Hospital) => h.id === id);
     if (!hospital || hospital.phone) return;
 
     const updated = await fetchDetailsByData(hospital);
-    setHospitals(prev => {
-      const next = prev.map(item => item.id === id ? updated : item);
+    setHospitals((prev: Hospital[]) => {
+      const next = prev.map((item: Hospital) => item.id === id ? updated : item);
       sessionStorage.setItem(CACHE_KEY, JSON.stringify({ hospitals: next, timestamp: Date.now() }));
       return next;
     });
   }, [fetchDetailsByData]);
 
+  const value = useMemo(() => ({
+    hospitals, 
+    currentCoords, 
+    loading, 
+    error, 
+    prefetchData, 
+    fetchDetails 
+  }), [hospitals, currentCoords, loading, error, prefetchData, fetchDetails]);
+
   return (
-    <HospitalContext.Provider value={{ hospitals, currentCoords, loading, error, prefetchData, fetchDetails }}>
+    <HospitalContext.Provider value={value}>
       {children}
     </HospitalContext.Provider>
   );

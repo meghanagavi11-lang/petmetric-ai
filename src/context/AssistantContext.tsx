@@ -40,7 +40,7 @@ const loadMessages = (): Message[] => {
   ];
 };
 
-export const AssistantProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const AssistantProvider = ({ children }: { children: ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [initialQuery, setInitialQuery] = useState('');
   const [messages, setMessages] = useState<Message[]>(loadMessages);

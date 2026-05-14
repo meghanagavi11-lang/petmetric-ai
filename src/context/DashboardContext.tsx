@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { 
   collection, 
   addDoc, 
@@ -48,6 +48,7 @@ interface DashboardState {
     sleep: number;
     mood: number;
   };
+  petType: 'Dog' | 'Cat';
 }
 
 interface DashboardContextType extends DashboardState {
@@ -76,9 +77,10 @@ const INITIAL_STATE: DashboardState = {
     sleep: 80,
     mood: 85,
   },
+  petType: 'Dog',
 };
 
-export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const DashboardProvider = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
   const [state, setState] = useState<DashboardState>(INITIAL_STATE);
 
@@ -90,7 +92,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const unsubStats = onSnapshot(statsRef, (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data();
-        setState(prev => ({
+        setState((prev: DashboardState) => ({
           ...prev,
           totalScans: data.totalScans || 0,
           moodScans: data.moodScans || 0,
@@ -98,7 +100,8 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           healthScore: data.healthScore || 85,
           aiInsightsCount: data.aiInsightsCount || 0,
           gpsLogsCount: data.gpsLogsCount || 0,
-          vitals: data.vitals || INITIAL_STATE.vitals
+          vitals: data.vitals || INITIAL_STATE.vitals,
+          petType: data.petType || 'Dog'
         }));
       } else {
         // Initialize stats in Firestore if it doesn't exist
@@ -128,7 +131,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         id: doc.id,
         time: new Date(doc.data().timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       } as ActivityEntry));
-      setState(prev => ({ ...prev, activityHistory: logs }));
+      setState((prev: DashboardState) => ({ ...prev, activityHistory: logs }));
     });
 
     // Sync AI Insights
@@ -140,7 +143,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     );
     const unsubIns = onSnapshot(qIns, (snapshot) => {
       const insights = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as AIInsight));
-      setState(prev => ({ ...prev, insightsHistory: insights }));
+      setState((prev: DashboardState) => ({ ...prev, insightsHistory: insights }));
     });
 
     return () => {
@@ -161,7 +164,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return Math.round(score);
   };
 
-  const addActivity = async (action: string, status: ActivityEntry['status'], petName: string = 'Your Pet') => {
+  const addActivity = useCallback(async (action: string, status: ActivityEntry['status'], petName: string = 'Your Pet') => {
     if (!user) return;
     await addDoc(collection(db, 'activityLogs'), {
       action,
@@ -170,9 +173,9 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       ownerId: user.id,
       timestamp: Date.now()
     });
-  };
+  }, [user]);
 
-  const recordScan = async (type: 'Mood' | 'Voice', result: string, petName: string = 'Your Pet') => {
+  const recordScan = useCallback(async (type: 'Mood' | 'Voice', result: string, petName: string = 'Your Pet') => {
     if (!user) return;
     const isMood = type === 'Mood';
     const statsRef = doc(db, 'userStats', user.id);
@@ -186,9 +189,9 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
 
     await addActivity(`${type} analysis: ${result}`, 'success', petName);
-  };
+  }, [user, addActivity]);
 
-  const addAIInsight = async (category: AIInsight['category'], content: string) => {
+  const addAIInsight = useCallback(async (category: AIInsight['category'], content: string) => {
     if (!user) return;
     await addDoc(collection(db, 'aiInsights'), {
       category,
@@ -203,9 +206,9 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     await updateDoc(statsRef, {
       aiInsightsCount: (current.aiInsightsCount || 0) + 1
     });
-  };
+  }, [user]);
 
-  const recordGPSActivity = async (pointsCount: number, petName: string = 'Your Pet') => {
+  const recordGPSActivity = useCallback(async (pointsCount: number, petName: string = 'Your Pet') => {
     if (!user || pointsCount <= 0) return;
     const statsRef = doc(db, 'userStats', user.id);
     const snap = await getDoc(statsRef);
@@ -216,9 +219,9 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
     
     await addActivity(`Logged ${pointsCount} GPS coordinates`, 'info', petName);
-  };
+  }, [user, addActivity]);
 
-  const updateVitals = async (newVitals: Partial<DashboardState['vitals']>) => {
+  const updateVitals = useCallback(async (newVitals: Partial<DashboardState['vitals']>) => {
     if (!user) return;
     const statsRef = doc(db, 'userStats', user.id);
     const snap = await getDoc(statsRef);
@@ -229,16 +232,16 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       vitals: updatedVitals,
       healthScore: calculateHealthScore(updatedVitals),
     });
-  };
+  }, [user]);
 
-  const value = {
+  const value = useMemo(() => ({
     ...state,
     recordScan,
     addAIInsight,
     recordGPSActivity,
     updateVitals,
     addActivity,
-  };
+  }), [state, recordScan, addAIInsight, recordGPSActivity, updateVitals, addActivity]);
 
   return (
     <DashboardContext.Provider value={value}>
